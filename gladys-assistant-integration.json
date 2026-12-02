@@ -3,177 +3,418 @@
   "type": "device",
   "name": "Skolengo (ENT)",
   "description": {
-    "en": "Emploi du temps et devoirs des ENT Skolengo/Kosmos (complète PRONOTE et EcoleDirecte)",
-    "fr": "Intégration Skolengo (ENT) pour Gladys Assistant.",
-    "de": "Skolengo (ENT)-Integration für Gladys Assistant.",
-    "es": "Integración de Skolengo (ENT) para Gladys Assistant."
+    "en": "School timetable and homework from Skolengo/Kosmos ENT platforms",
+    "fr": "Emploi du temps et devoirs de votre ENT Skolengo/Kosmos",
+    "de": "Stundenplan und Hausaufgaben aus Ihrer Skolengo/Kosmos-ENT",
+    "es": "Horario y deberes de tu ENT Skolengo/Kosmos"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-skolengo-ent:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-skolengo-ent/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Log in to your Skolengo ENT once, outside Gladys, to get an OpenID Connect refresh token, then fill in the fields below. See the documentation for the steps.",
+        "fr": "Connectez-vous une fois à votre ENT Skolengo, hors de Gladys, pour obtenir un jeton d'actualisation OpenID Connect, puis remplissez les champs ci-dessous. Voir la documentation.",
+        "de": "Melde dich einmal außerhalb von Gladys in deiner Skolengo-ENT an, um ein OpenID-Connect-Refresh-Token zu erhalten, und fülle dann die Felder aus. Siehe Dokumentation.",
+        "es": "Inicia sesión una vez en tu ENT Skolengo, fuera de Gladys, para obtener un token de actualización OpenID Connect y rellena los campos. Consulta la documentación."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "oidc_well_known_url",
+      "type": "string",
+      "label": {
+        "en": "OpenID Connect discovery URL",
+        "fr": "URL de découverte OpenID Connect",
+        "de": "OpenID-Connect-Discovery-URL",
+        "es": "URL de descubrimiento OpenID Connect"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The .well-known/openid-configuration address of your school's ENT.",
+        "fr": "L'adresse .well-known/openid-configuration de l'ENT de votre établissement.",
+        "de": "Die .well-known/openid-configuration-Adresse der ENT deiner Schule.",
+        "es": "La dirección .well-known/openid-configuration del ENT de tu centro."
+      },
+      "placeholder": {
+        "en": "https://.../.well-known/openid-configuration",
+        "fr": "https://.../.well-known/openid-configuration",
+        "de": "https://.../.well-known/openid-configuration",
+        "es": "https://.../.well-known/openid-configuration"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "client_id",
+      "type": "string",
+      "label": {
+        "en": "Client ID",
+        "fr": "Identifiant client",
+        "de": "Client-ID",
+        "es": "ID de cliente"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "OAuth client identifier used to obtain the refresh token.",
+        "fr": "Identifiant client OAuth utilisé pour obtenir le jeton d'actualisation.",
+        "de": "OAuth-Client-Kennung, mit der das Refresh-Token erzeugt wurde.",
+        "es": "Identificador de cliente OAuth usado para obtener el token."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "client_secret",
+      "type": "secret",
+      "label": {
+        "en": "Client secret",
+        "fr": "Secret client",
+        "de": "Client-Secret",
+        "es": "Secreto de cliente"
+      },
+      "description": {
+        "en": "OAuth client secret, if your ENT requires one.",
+        "fr": "Secret client OAuth, si votre ENT en exige un.",
+        "de": "OAuth-Client-Secret, falls deine ENT eines verlangt.",
+        "es": "Secreto de cliente OAuth, si tu ENT lo exige."
+      },
+      "required": false
+    },
+    {
+      "key": "refresh_token",
+      "type": "secret",
+      "label": {
+        "en": "Refresh token",
+        "fr": "Jeton d'actualisation",
+        "de": "Refresh-Token",
+        "es": "Token de actualización"
+      },
+      "description": {
+        "en": "Long-lived token from your ENT login. Paste a new one if the integration reports refused credentials.",
+        "fr": "Jeton longue durée issu de votre connexion ENT. Collez-en un nouveau si l'intégration signale des identifiants refusés.",
+        "de": "Langlebiges Token aus deiner ENT-Anmeldung. Füge ein neues ein, wenn die Zugangsdaten abgelehnt werden.",
+        "es": "Token de larga duración de tu inicio de sesión ENT. Pega uno nuevo si se rechazan las credenciales."
+      },
+      "required": true
+    },
+    {
+      "key": "student_id",
+      "type": "string",
+      "label": {
+        "en": "Student ID",
+        "fr": "Identifiant de l'élève",
+        "de": "Schüler-ID",
+        "es": "ID del alumno"
+      },
+      "description": {
+        "en": "Skolengo identifier of the pupil to follow (the user id of the token).",
+        "fr": "Identifiant Skolengo de l'élève à suivre (l'identifiant utilisateur du jeton).",
+        "de": "Skolengo-Kennung des Schülers (die Benutzer-ID des Tokens).",
+        "es": "Identificador Skolengo del alumno (el id de usuario del token)."
+      },
+      "required": true
+    },
+    {
+      "key": "api_base_url",
+      "type": "string",
+      "label": {
+        "en": "API address",
+        "fr": "Adresse de l'API",
+        "de": "API-Adresse",
+        "es": "Dirección de la API"
+      },
+      "description": {
+        "en": "Skolengo mobile API. Keep the default unless your ENT differs.",
+        "fr": "API mobile Skolengo. Gardez la valeur par défaut sauf cas particulier.",
+        "de": "Skolengo-Mobil-API. Standardwert beibehalten.",
+        "es": "API móvil de Skolengo. Mantén el valor por defecto."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": "https://api.skolengo.com/api/v1/bff-sko-app"
+    },
+    {
+      "key": "timezone",
+      "type": "string",
+      "label": {
+        "en": "Time zone",
+        "fr": "Fuseau horaire",
+        "de": "Zeitzone",
+        "es": "Zona horaria"
+      },
+      "description": {
+        "en": "IANA time zone of the school, used for \"today\" and lesson times.",
+        "fr": "Fuseau horaire IANA de l'école, utilisé pour « aujourd'hui » et les heures de cours.",
+        "de": "IANA-Zeitzone der Schule für „heute“ und Unterrichtszeiten.",
+        "es": "Zona horaria IANA del centro, para «hoy» y las horas de clase."
+      },
+      "placeholder": {
+        "en": "e.g. Europe/Paris",
+        "fr": "ex. Europe/Paris",
+        "de": "z. B. Europe/Paris",
+        "es": "p. ej. Europe/Paris"
+      },
+      "required": false,
+      "default": "Europe/Paris"
+    },
+    {
+      "key": "days_ahead",
+      "type": "number",
+      "label": {
+        "en": "Days ahead",
+        "fr": "Jours à venir",
+        "de": "Tage im Voraus",
+        "es": "Días por delante"
+      },
+      "description": {
+        "en": "How many days of timetable and homework are read.",
+        "fr": "Nombre de jours d'emploi du temps et de devoirs lus.",
+        "de": "Wie viele Tage Stundenplan und Hausaufgaben gelesen werden.",
+        "es": "Cuántos días de horario y deberes se leen."
+      },
+      "required": false,
+      "default": 14,
+      "min": 1,
+      "max": 60
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Skolengo is read, in seconds (5 minutes minimum).",
+        "fr": "Fréquence de lecture de Skolengo, en secondes (5 minutes minimum).",
+        "de": "Wie oft Skolengo gelesen wird, in Sekunden (mindestens 5 Minuten).",
+        "es": "Con qué frecuencia se lee Skolengo, en segundos (mínimo 5 minutos)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 900,
+      "min": 300,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "homework_added",
+      "label": {
+        "en": "New homework",
+        "fr": "Nouveau devoir",
+        "de": "Neue Hausaufgabe",
+        "es": "Nuevo deber"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A homework assignment appeared in Skolengo.",
+        "fr": "Un devoir est apparu dans Skolengo.",
+        "de": "Eine Hausaufgabe ist in Skolengo erschienen.",
+        "es": "Ha aparecido un deber en Skolengo."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "subject",
+          "type": "string",
+          "label": {
+            "en": "Subject (exact name)",
+            "fr": "Matière (nom exact)",
+            "de": "Fach (genauer Name)",
+            "es": "Asignatura (nombre exacto)"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "subject",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Subject",
+            "fr": "Matière",
+            "de": "Fach",
+            "es": "Asignatura"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Homework",
+            "fr": "Devoir",
+            "de": "Hausaufgabe",
+            "es": "Deber"
+          }
+        },
+        {
+          "key": "due_date",
+          "type": "string",
+          "label": {
+            "en": "Due date",
+            "fr": "Date limite",
+            "de": "Fälligkeitsdatum",
+            "es": "Fecha de entrega"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lesson_cancelled",
+      "label": {
+        "en": "Lesson cancelled",
+        "fr": "Cours annulé",
+        "de": "Stunde entfällt",
+        "es": "Clase cancelada"
+      },
+      "description": {
+        "en": "A lesson of the timetable was cancelled.",
+        "fr": "Un cours de l'emploi du temps a été annulé.",
+        "de": "Eine Stunde des Stundenplans entfällt.",
+        "es": "Se ha cancelado una clase del horario."
+      },
+      "fields": [
+        {
+          "key": "subject",
+          "type": "string",
+          "label": {
+            "en": "Subject (exact name)",
+            "fr": "Matière (nom exact)",
+            "de": "Fach (genauer Name)",
+            "es": "Asignatura (nombre exacto)"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "subject",
+          "type": "string",
+          "label": {
+            "en": "Subject",
+            "fr": "Matière",
+            "de": "Fach",
+            "es": "Asignatura"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Lesson",
+            "fr": "Cours",
+            "de": "Stunde",
+            "es": "Clase"
+          }
+        },
+        {
+          "key": "start",
+          "type": "string",
+          "label": {
+            "en": "Start",
+            "fr": "Début",
+            "de": "Beginn",
+            "es": "Inicio"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Salle",
+            "de": "Raum",
+            "es": "Aula"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh Skolengo",
+        "fr": "Actualiser Skolengo",
+        "de": "Skolengo aktualisieren",
+        "es": "Actualizar Skolengo"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the timetable and homework now.",
+        "fr": "Lit l'emploi du temps et les devoirs maintenant.",
+        "de": "Liest Stundenplan und Hausaufgaben jetzt.",
+        "es": "Lee el horario y los deberes ahora."
+      },
+      "timeout_seconds": 60,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "pending_homework",
+          "type": "number",
+          "label": {
+            "en": "Pending homework",
+            "fr": "Devoirs à faire",
+            "de": "Offene Hausaufgaben",
+            "es": "Deberes pendientes"
+          }
+        },
+        {
+          "key": "lessons_today",
+          "type": "number",
+          "label": {
+            "en": "Lessons today",
+            "fr": "Cours aujourd'hui",
+            "de": "Stunden heute",
+            "es": "Clases hoy"
+          }
+        },
+        {
+          "key": "cancelled_today",
+          "type": "number",
+          "label": {
+            "en": "Cancelled today",
+            "fr": "Annulés aujourd'hui",
+            "de": "Heute entfallen",
+            "es": "Canceladas hoy"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "school_overview",
+      "label": {
+        "en": "School overview",
+        "fr": "Vue d'ensemble scolaire",
+        "de": "Schulübersicht",
+        "es": "Resumen escolar"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Homework, lessons today, next lesson and a refresh button.",
+        "fr": "Devoirs, cours du jour, prochain cours et bouton d'actualisation.",
+        "de": "Hausaufgaben, Stunden heute, nächste Stunde und Aktualisieren-Knopf.",
+        "es": "Deberes, clases de hoy, próxima clase y botón de actualizar."
+      },
+      "icon": "book-open",
+      "action_timeout_seconds": 60
     }
-  ]
+  ],
+  "countries": ["FR"]
 }
