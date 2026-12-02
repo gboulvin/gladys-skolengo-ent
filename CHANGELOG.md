@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Skolengo (ENT) integration, created from the Gladys JavaScript template.
+- Skolengo (ENT) integration: a read-only student device (pending homework, lessons today, cancelled lessons, next lesson, next homework) refreshed from the Skolengo cloud API with an OpenID Connect refresh token.
+- Scene triggers `homework_added` and `lesson_cancelled`, scene action `refresh_data`, dashboard widget `school_overview`, and a "Test the connection" button.
+- Manifest texts, messages and documentation in English, French, German and Spanish; the integration is declared for France (`countries`) and the cloud transport.
+- Cover image drawn for the integration.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1, unchanged).
+
+### Removed
+
+- The demo devices and the Open-Meteo weather example of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-skolengo-ent/commits/main
