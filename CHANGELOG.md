@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - Skolengo (ENT) integration: a read-only student device (pending homework, lessons today, cancelled lessons, next lesson, next homework) refreshed from the Skolengo cloud API with an OpenID Connect refresh token.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices and the Open-Meteo weather example of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-skolengo-ent/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-skolengo-ent/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-skolengo-ent/releases/tag/v1.1.0
