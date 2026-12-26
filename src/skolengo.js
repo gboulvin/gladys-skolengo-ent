@@ -208,11 +208,25 @@ export function parseHomework(json) {
 
 // --- Summary ----------------------------------------------------------------
 
+// Intl formatters hold native memory the GC does not see: build each one once
+// per locale and time zone and reuse it, rather than at every call. A time
+// zone Intl refuses throws here, as before, and is never cached.
+const formatters = new Map();
+function formatter(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let format = formatters.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, format);
+  }
+  return format;
+}
+
 /** Calendar day (YYYY-MM-DD) of an instant in a time zone. */
 export function dayIn(instant, timeZone) {
   const date = new Date(instant);
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(date);
+    return formatter('en-CA', { timeZone }).format(date);
   } catch {
     return date.toISOString().slice(0, 10);
   }
@@ -222,7 +236,7 @@ export function dayIn(instant, timeZone) {
 export function timeIn(instant, timeZone) {
   const date = new Date(instant);
   try {
-    return new Intl.DateTimeFormat('fr-FR', {
+    return formatter('fr-FR', {
       timeZone,
       hour: '2-digit',
       minute: '2-digit',
